@@ -37,3 +37,20 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+/report-and-planning/articles/
+report.tex
+*.vscode/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.lof
+*.out
+*.synctex.gz
+*.toc
+*-eps-converted-to.pdf
+/report-and-planning/report/Report.pdf
+/report-and-planning/Plan.pdf
