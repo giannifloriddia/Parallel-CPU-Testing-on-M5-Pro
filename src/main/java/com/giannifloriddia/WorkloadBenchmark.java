@@ -8,11 +8,11 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @State(Scope.Benchmark)
-@BenchmarkMode(Mode.AverageTime)
+@BenchmarkMode(Mode.SingleShotTime)
 @OutputTimeUnit(TimeUnit.MILLISECONDS)
-@Warmup(iterations = 3, time = 1)
-@Measurement(iterations = 10, time = 1)
-@Fork(value = 3)
+@Warmup(iterations = 10, batchSize = 1)
+@Measurement(iterations = 6, batchSize = 1)
+@Fork(value = 5, jvmArgs = {"-Xms4g", "-Xmx4g", "-XX:+AlwaysPreTouch", "-XX:+UseParallelGC"})
 public abstract class WorkloadBenchmark {
 
     @Param({"1", "2", "6", "10", "14", "18", "24"})
@@ -35,6 +35,18 @@ public abstract class WorkloadBenchmark {
     public void tearDownThreadPools() {
         executor.shutdown();
         forkJoinPool.shutdown();
+        try {
+            if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+                executor.shutdownNow();
+            }
+            if (!forkJoinPool.awaitTermination(5, TimeUnit.SECONDS)) {
+                forkJoinPool.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            executor.shutdownNow();
+            forkJoinPool.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 
     @Benchmark
