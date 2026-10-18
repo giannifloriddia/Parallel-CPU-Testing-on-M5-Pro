@@ -1,31 +1,47 @@
 import pandas as pd
 import json
 
-# Load the JMH JSON output
+# 1. Load the JMH JSON file
 with open("./../../jmh_results_m5pro.json", "r") as f:
     jmh_data = json.load(f)
 
 records = []
 
-# Flatten the raw data arrays
-for bench in jmh_data:
-    benchmark_name = bench["benchmark"].split(".")[-1] # Gets just the method name
-    threads = bench["params"]["threadCount"]
-
-    # rawData is structured as a list of lists (one inner list per fork)
-    # This unpacks all individual measurement iterations into a single flat list
-    raw_samples = [val for fork in bench["primaryMetric"]["rawData"] for val in fork]
-
-    for sample_time in raw_samples:
+# 2. Extract Data
+for entry in jmh_data:
+    strategy = entry["benchmark"].split(".")[-1]
+    
+    params = entry.get("params", {})
+    threads = int(params.get("threadCount", 1))
+    
+    raw_data = entry.get("primaryMetric", {}).get("rawData", [])
+    flat_times = [time for fork in raw_data for time in fork]
+    
+    for t in flat_times:
         records.append({
-            "Benchmark": benchmark_name,
-            "Threads": int(threads),
-            "Time_ms": sample_time
+            "Strategy": strategy,
+            "Threads": threads,
+            "Time_ms": t
         })
 
 df = pd.DataFrame(records)
 
-# Calculate Median, Mean, and Standard Deviation (std)
-summary_stats = df.groupby(["Benchmark", "Threads"])["Time_ms"].agg(['median', 'mean', 'std']).reset_index()
+# 3. Statistical Analysis
+seq_median = df[df["Strategy"] == "sequential"]["Time_ms"].median()
 
-print(summary_stats)
+summary = df.groupby(["Strategy", "Threads"])["Time_ms"].agg(
+    median="median", 
+    mean="mean", 
+    std="std", 
+    count="count"
+).reset_index()
+
+summary["Speedup"] = seq_median / summary["median"]
+summary["Efficiency"] = summary["Speedup"] / summary["Threads"]
+
+# 4. Save to CSV and display
+output_filename = "parsed_summary_m5pro.csv"
+summary.to_csv(output_filename, index=False)
+
+print(f"Data successfully saved to {output_filename}")
+print(summary.to_markdown(index=False))
