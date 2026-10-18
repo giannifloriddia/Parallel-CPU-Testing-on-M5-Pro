@@ -14,11 +14,12 @@ public class BenchmarkRunner {
                 .include(".*Runner")
                 .include(".*Multiplication")
 
-                .resultFormat(ResultFormatType.CSV)
+                .resultFormat(ResultFormatType.JSON)
 
-                .result("jmh_results_m5pro.csv")
+                .result("jmh_results_m5pro.json")
 
-                //.forks(1).warmupIterations(1).measurementIterations(1)
+                //to test if benchmarks are correctly implemented uncomment next line
+                //.forks(1).warmupIterations(1).measurementIterations(2)
 
                 .build();
 

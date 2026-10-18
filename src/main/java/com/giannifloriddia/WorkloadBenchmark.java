@@ -1,7 +1,6 @@
 package com.giannifloriddia;
 
 import org.openjdk.jmh.annotations.*;
-import org.openjdk.jmh.infra.Blackhole;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.*;
@@ -10,106 +9,123 @@ import java.util.concurrent.atomic.AtomicInteger;
 @State(Scope.Benchmark)
 @BenchmarkMode(Mode.SingleShotTime)
 @OutputTimeUnit(TimeUnit.MILLISECONDS)
-@Warmup(iterations = 10, batchSize = 1)
-@Measurement(iterations = 6, batchSize = 1)
+@Warmup(iterations = 10)
+@Measurement(iterations = 6)
 @Fork(value = 5, jvmArgs = {"-Xms4g", "-Xmx4g", "-XX:+AlwaysPreTouch", "-XX:+UseParallelGC"})
 public abstract class WorkloadBenchmark {
 
-    @Param({"1", "2", "6", "10", "14", "18", "24"})
-    protected int threadCount;
-
-    protected ExecutorService executor;
-    protected ForkJoinPool forkJoinPool;
-
     protected abstract int getTotalWorkUnits();
-    protected abstract void processRange(int start, int end, Blackhole bh);
+
+    protected abstract long processRange(int start, int end);
+
     protected abstract int getChunkSize();
 
-    @Setup(Level.Trial)
-    public void setupThreadPools() {
-        executor = Executors.newFixedThreadPool(threadCount);
-        forkJoinPool = new ForkJoinPool(threadCount);
-    }
-
-    @TearDown(Level.Trial)
-    public void tearDownThreadPools() {
-        executor.shutdown();
-        forkJoinPool.shutdown();
-        try {
-            if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
-                executor.shutdownNow();
-            }
-            if (!forkJoinPool.awaitTermination(5, TimeUnit.SECONDS)) {
-                forkJoinPool.shutdownNow();
-            }
-        } catch (InterruptedException e) {
-            executor.shutdownNow();
-            forkJoinPool.shutdownNow();
-            Thread.currentThread().interrupt();
-        }
+    @Benchmark
+    public long sequential() {
+        return processRange(0, getTotalWorkUnits());
     }
 
     @Benchmark
-    public void sequential(Blackhole bh) {
-        processRange(0, getTotalWorkUnits(), bh);
-    }
-
-    @Benchmark
-    public void staticPartitioning(Blackhole bh) throws Exception {
+    public long staticPartitioning(ThreadPools pools) throws Exception {
         int total = getTotalWorkUnits();
-        int block = (total + threadCount - 1) / threadCount;
-        List<Future<?>> futures = new ArrayList<>(threadCount);
+        int block = (total + pools.threadCount - 1) / pools.threadCount;
+        List<Future<Long>> futures = new ArrayList<>(pools.threadCount);
 
-        for (int i = 0; i < threadCount; i++) {
+        for (int i = 0; i < pools.threadCount; i++) {
             final int start = i * block;
             final int end = Math.min(start + block, total);
             if (start < total) {
-                futures.add(executor.submit(() -> processRange(start, end, bh)));
+                futures.add(pools.executor.submit(() -> {
+                    return processRange(start, end);
+                }));
             }
         }
-        for (Future<?> f : futures) f.get();
+
+        long checksum = 0;
+        for (Future<Long> f : futures) checksum += f.get();
+        return checksum;
     }
 
     @Benchmark
-    public void dynamicChunking(Blackhole bh) throws Exception {
+    public long dynamicChunking(ThreadPools pools) throws Exception {
         int total = getTotalWorkUnits();
+        int chunk = getChunkSize();
         AtomicInteger counter = new AtomicInteger(0);
-        List<Future<?>> futures = new ArrayList<>(threadCount);
+        List<Future<Long>> futures = new ArrayList<>(pools.threadCount);
 
-        for (int i = 0; i < threadCount; i++) {
-            futures.add(executor.submit(() -> {
+        for (int i = 0; i < pools.threadCount; i++) {
+            futures.add(pools.executor.submit(() -> {
+                long checksum = 0;
                 int start;
-                while ((start = counter.getAndAdd(getChunkSize())) < total) {
-                    int end = Math.min(start + getChunkSize(), total);
-                    processRange(start, end, bh);
+                while ((start = counter.getAndAdd(chunk)) < total) {
+                    int end = Math.min(start + chunk, total);
+                    checksum += processRange(start, end);
                 }
+                return checksum;
             }));
         }
-        for (Future<?> f : futures) f.get();
+
+        long checksum = 0;
+        for (Future<Long> f : futures) checksum += f.get();
+        return checksum;
     }
 
     @Benchmark
-    public void workStealing(Blackhole bh) {
-        forkJoinPool.invoke(new RangeTask(0, getTotalWorkUnits(), bh));
+    public long workStealing(ThreadPools pools) {
+        return pools.forkJoinPool.invoke(new RangeTask(0, getTotalWorkUnits()));
     }
 
-    private class RangeTask extends RecursiveAction {
+    private class RangeTask extends RecursiveTask<Long> {
         private final int start, end;
-        private final Blackhole bh;
 
-        RangeTask(int start, int end, Blackhole bh) {
+        RangeTask(int start, int end) {
             this.start = start;
             this.end = end;
-            this.bh = bh;
         }
 
         @Override
-        protected void compute() {
+        protected Long compute() {
             if ((end - start) <= getChunkSize()) {
-                processRange(start, end, bh);
-            } else {
-                int mid = (start + end) >>> 1;
-                invokeAll(new RangeTask(start, mid, bh), new RangeTask(mid, end, bh));
+                return processRange(start, end);
+            }
+            int mid = (start + end) >>> 1;
+            RangeTask left = new RangeTask(start, mid);
+            RangeTask right = new RangeTask(mid, end);
+            left.fork();
+            return left.join() + right.compute();
+        }
+    }
+
+    @State(Scope.Benchmark)
+    public static class ThreadPools {
+
+        @Param({"2", "6", "10", "14", "18", "24"})
+        protected int threadCount;
+
+        protected ExecutorService executor;
+        protected ForkJoinPool forkJoinPool;
+
+        @Setup(Level.Trial)
+        public void setupThreadPools() {
+            executor = Executors.newFixedThreadPool(threadCount);
+            forkJoinPool = new ForkJoinPool(threadCount);
+        }
+
+        @TearDown(Level.Trial)
+        public void tearDownThreadPools() {
+            executor.shutdown();
+            forkJoinPool.shutdown();
+            try {
+                if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+                    executor.shutdownNow();
+                }
+                if (!forkJoinPool.awaitTermination(5, TimeUnit.SECONDS)) {
+                    forkJoinPool.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                executor.shutdownNow();
+                forkJoinPool.shutdownNow();
+                Thread.currentThread().interrupt();
             }
         }
     }

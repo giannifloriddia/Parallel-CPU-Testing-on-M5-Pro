@@ -4,7 +4,6 @@ import com.giannifloriddia.WorkloadBenchmark;
 import org.openjdk.jmh.annotations.Level;
 import org.openjdk.jmh.annotations.Param;
 import org.openjdk.jmh.annotations.Setup;
-import org.openjdk.jmh.infra.Blackhole;
 import java.util.Random;
 
 public class MatrixMultiplication extends WorkloadBenchmark {
@@ -44,7 +43,8 @@ public class MatrixMultiplication extends WorkloadBenchmark {
     }
 
     @Override
-    protected void processRange(int start, int end, Blackhole bh) {
+    protected long processRange(int start, int end) {
+        long checksum = 0;
 
         for (int i = start; i < end; i++) {
             int rowOffset = i * N;
@@ -59,8 +59,10 @@ public class MatrixMultiplication extends WorkloadBenchmark {
                 rowChecksum += sum;
             }
 
-            bh.consume(rowChecksum);
+            checksum += Double.doubleToLongBits(rowChecksum);
         }
+
+        return checksum;
     }
 
 }

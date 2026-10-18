@@ -1,0 +1,1086 @@
+[
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.dynamicChunking",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "2"
+        },
+        "primaryMetric" : {
+            "score" : 926.6058545000001,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 924.646167,
+                "50.0" : 926.6058545000001,
+                "90.0" : 928.565542,
+                "95.0" : 928.565542,
+                "99.0" : 928.565542,
+                "99.9" : 928.565542,
+                "99.99" : 928.565542,
+                "99.999" : 928.565542,
+                "99.9999" : 928.565542,
+                "100.0" : 928.565542
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    928.565542,
+                    924.646167
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.dynamicChunking",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "6"
+        },
+        "primaryMetric" : {
+            "score" : 361.1109795,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 354.210125,
+                "50.0" : 361.1109795,
+                "90.0" : 368.011834,
+                "95.0" : 368.011834,
+                "99.0" : 368.011834,
+                "99.9" : 368.011834,
+                "99.99" : 368.011834,
+                "99.999" : 368.011834,
+                "99.9999" : 368.011834,
+                "100.0" : 368.011834
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    354.210125,
+                    368.011834
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.dynamicChunking",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "10"
+        },
+        "primaryMetric" : {
+            "score" : 245.3673335,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 244.963167,
+                "50.0" : 245.3673335,
+                "90.0" : 245.7715,
+                "95.0" : 245.7715,
+                "99.0" : 245.7715,
+                "99.9" : 245.7715,
+                "99.99" : 245.7715,
+                "99.999" : 245.7715,
+                "99.9999" : 245.7715,
+                "100.0" : 245.7715
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    244.963167,
+                    245.7715
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.dynamicChunking",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "14"
+        },
+        "primaryMetric" : {
+            "score" : 186.69689599999998,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 183.02025,
+                "50.0" : 186.69689599999998,
+                "90.0" : 190.373542,
+                "95.0" : 190.373542,
+                "99.0" : 190.373542,
+                "99.9" : 190.373542,
+                "99.99" : 190.373542,
+                "99.999" : 190.373542,
+                "99.9999" : 190.373542,
+                "100.0" : 190.373542
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    190.373542,
+                    183.02025
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.dynamicChunking",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "18"
+        },
+        "primaryMetric" : {
+            "score" : 190.52660450000002,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 159.534625,
+                "50.0" : 190.52660450000002,
+                "90.0" : 221.518584,
+                "95.0" : 221.518584,
+                "99.0" : 221.518584,
+                "99.9" : 221.518584,
+                "99.99" : 221.518584,
+                "99.999" : 221.518584,
+                "99.9999" : 221.518584,
+                "100.0" : 221.518584
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    159.534625,
+                    221.518584
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.dynamicChunking",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "24"
+        },
+        "primaryMetric" : {
+            "score" : 248.956229,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 236.027666,
+                "50.0" : 248.956229,
+                "90.0" : 261.884792,
+                "95.0" : 261.884792,
+                "99.0" : 261.884792,
+                "99.9" : 261.884792,
+                "99.99" : 261.884792,
+                "99.999" : 261.884792,
+                "99.9999" : 261.884792,
+                "100.0" : 261.884792
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    236.027666,
+                    261.884792
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.sequential",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32"
+        },
+        "primaryMetric" : {
+            "score" : 1811.0867294999998,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 1758.622042,
+                "50.0" : 1811.0867294999998,
+                "90.0" : 1863.551417,
+                "95.0" : 1863.551417,
+                "99.0" : 1863.551417,
+                "99.9" : 1863.551417,
+                "99.99" : 1863.551417,
+                "99.999" : 1863.551417,
+                "99.9999" : 1863.551417,
+                "100.0" : 1863.551417
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    1863.551417,
+                    1758.622042
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.staticPartitioning",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "2"
+        },
+        "primaryMetric" : {
+            "score" : 952.3520205,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 918.111625,
+                "50.0" : 952.3520205,
+                "90.0" : 986.592416,
+                "95.0" : 986.592416,
+                "99.0" : 986.592416,
+                "99.9" : 986.592416,
+                "99.99" : 986.592416,
+                "99.999" : 986.592416,
+                "99.9999" : 986.592416,
+                "100.0" : 986.592416
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    986.592416,
+                    918.111625
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.staticPartitioning",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "6"
+        },
+        "primaryMetric" : {
+            "score" : 406.03137549999997,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 389.595167,
+                "50.0" : 406.03137549999997,
+                "90.0" : 422.467584,
+                "95.0" : 422.467584,
+                "99.0" : 422.467584,
+                "99.9" : 422.467584,
+                "99.99" : 422.467584,
+                "99.999" : 422.467584,
+                "99.9999" : 422.467584,
+                "100.0" : 422.467584
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    422.467584,
+                    389.595167
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.staticPartitioning",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "10"
+        },
+        "primaryMetric" : {
+            "score" : 286.014771,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 285.43025,
+                "50.0" : 286.014771,
+                "90.0" : 286.599292,
+                "95.0" : 286.599292,
+                "99.0" : 286.599292,
+                "99.9" : 286.599292,
+                "99.99" : 286.599292,
+                "99.999" : 286.599292,
+                "99.9999" : 286.599292,
+                "100.0" : 286.599292
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    285.43025,
+                    286.599292
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.staticPartitioning",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "14"
+        },
+        "primaryMetric" : {
+            "score" : 245.1857915,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 233.369833,
+                "50.0" : 245.1857915,
+                "90.0" : 257.00175,
+                "95.0" : 257.00175,
+                "99.0" : 257.00175,
+                "99.9" : 257.00175,
+                "99.99" : 257.00175,
+                "99.999" : 257.00175,
+                "99.9999" : 257.00175,
+                "100.0" : 257.00175
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    233.369833,
+                    257.00175
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.staticPartitioning",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "18"
+        },
+        "primaryMetric" : {
+            "score" : 234.13214549999998,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 224.494958,
+                "50.0" : 234.13214549999998,
+                "90.0" : 243.769333,
+                "95.0" : 243.769333,
+                "99.0" : 243.769333,
+                "99.9" : 243.769333,
+                "99.99" : 243.769333,
+                "99.999" : 243.769333,
+                "99.9999" : 243.769333,
+                "100.0" : 243.769333
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    224.494958,
+                    243.769333
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.staticPartitioning",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "24"
+        },
+        "primaryMetric" : {
+            "score" : 242.998333,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 218.787541,
+                "50.0" : 242.998333,
+                "90.0" : 267.209125,
+                "95.0" : 267.209125,
+                "99.0" : 267.209125,
+                "99.9" : 267.209125,
+                "99.99" : 267.209125,
+                "99.999" : 267.209125,
+                "99.9999" : 267.209125,
+                "100.0" : 267.209125
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    218.787541,
+                    267.209125
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.workStealing",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "2"
+        },
+        "primaryMetric" : {
+            "score" : 1702.441771,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 1701.565042,
+                "50.0" : 1702.441771,
+                "90.0" : 1703.3185,
+                "95.0" : 1703.3185,
+                "99.0" : 1703.3185,
+                "99.9" : 1703.3185,
+                "99.99" : 1703.3185,
+                "99.999" : 1703.3185,
+                "99.9999" : 1703.3185,
+                "100.0" : 1703.3185
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    1703.3185,
+                    1701.565042
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.workStealing",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "6"
+        },
+        "primaryMetric" : {
+            "score" : 1731.0656665000001,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 1730.763375,
+                "50.0" : 1731.0656665000001,
+                "90.0" : 1731.367958,
+                "95.0" : 1731.367958,
+                "99.0" : 1731.367958,
+                "99.9" : 1731.367958,
+                "99.99" : 1731.367958,
+                "99.999" : 1731.367958,
+                "99.9999" : 1731.367958,
+                "100.0" : 1731.367958
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    1731.367958,
+                    1730.763375
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.workStealing",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "10"
+        },
+        "primaryMetric" : {
+            "score" : 1710.4439375000002,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 1703.564583,
+                "50.0" : 1710.4439375000002,
+                "90.0" : 1717.323292,
+                "95.0" : 1717.323292,
+                "99.0" : 1717.323292,
+                "99.9" : 1717.323292,
+                "99.99" : 1717.323292,
+                "99.999" : 1717.323292,
+                "99.9999" : 1717.323292,
+                "100.0" : 1717.323292
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    1703.564583,
+                    1717.323292
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.workStealing",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "14"
+        },
+        "primaryMetric" : {
+            "score" : 1751.1581455,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 1734.515041,
+                "50.0" : 1751.1581455,
+                "90.0" : 1767.80125,
+                "95.0" : 1767.80125,
+                "99.0" : 1767.80125,
+                "99.9" : 1767.80125,
+                "99.99" : 1767.80125,
+                "99.999" : 1767.80125,
+                "99.9999" : 1767.80125,
+                "100.0" : 1767.80125
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    1734.515041,
+                    1767.80125
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.workStealing",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "18"
+        },
+        "primaryMetric" : {
+            "score" : 1730.0607085000001,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 1726.640292,
+                "50.0" : 1730.0607085000001,
+                "90.0" : 1733.481125,
+                "95.0" : 1733.481125,
+                "99.0" : 1733.481125,
+                "99.9" : 1733.481125,
+                "99.99" : 1733.481125,
+                "99.999" : 1733.481125,
+                "99.9999" : 1733.481125,
+                "100.0" : 1733.481125
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    1726.640292,
+                    1733.481125
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.giannifloriddia.uniform.matrixMultiplication.MatrixMultiplication.workStealing",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/giannifloriddia/Library/Java/JavaVirtualMachines/openjdk-26.0.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseParallelGC"
+        ],
+        "jdkVersion" : "26.0.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "26.0.1+8-34",
+        "warmupIterations" : 1,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 2,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "N" : "1024",
+            "chunkSize" : "32",
+            "threadCount" : "24"
+        },
+        "primaryMetric" : {
+            "score" : 1728.9115625,
+            "scoreError" : "NaN",
+            "scoreConfidence" : [
+                "NaN",
+                "NaN"
+            ],
+            "scorePercentiles" : {
+                "0.0" : 1723.111708,
+                "50.0" : 1728.9115625,
+                "90.0" : 1734.711417,
+                "95.0" : 1734.711417,
+                "99.0" : 1734.711417,
+                "99.9" : 1734.711417,
+                "99.99" : 1734.711417,
+                "99.999" : 1734.711417,
+                "99.9999" : 1734.711417,
+                "100.0" : 1734.711417
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    1723.111708,
+                    1734.711417
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    }
+]
+
+
