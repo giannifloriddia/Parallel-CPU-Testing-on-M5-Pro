@@ -92,7 +92,9 @@ public abstract class WorkloadBenchmark {
             RangeTask left = new RangeTask(start, mid);
             RangeTask right = new RangeTask(mid, end);
             left.fork();
-            return left.join() + right.compute();
+            long rightResult = right.compute();
+            long leftResult = left.join();
+            return leftResult + rightResult;
         }
     }
 
