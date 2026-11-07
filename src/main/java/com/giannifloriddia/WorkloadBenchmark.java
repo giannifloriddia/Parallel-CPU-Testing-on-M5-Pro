@@ -7,10 +7,10 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @State(Scope.Benchmark)
-@BenchmarkMode(Mode.SingleShotTime)
+@BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.MILLISECONDS)
-@Warmup(iterations = 10)
-@Measurement(iterations = 6)
+@Warmup(iterations = 5, time = 1, timeUnit = TimeUnit.SECONDS)
+@Measurement(iterations = 10, time = 1, timeUnit = TimeUnit.SECONDS)
 @Fork(value = 5, jvmArgs = {"-Xms4g", "-Xmx4g", "-XX:+AlwaysPreTouch", "-XX:+UseParallelGC"})
 public abstract class WorkloadBenchmark {
 
@@ -35,9 +35,7 @@ public abstract class WorkloadBenchmark {
             final int start = i * block;
             final int end = Math.min(start + block, total);
             if (start < total) {
-                futures.add(pools.executor.submit(() -> {
-                    return processRange(start, end);
-                }));
+                futures.add(pools.executor.submit(() -> processRange(start, end)));
             }
         }
 
