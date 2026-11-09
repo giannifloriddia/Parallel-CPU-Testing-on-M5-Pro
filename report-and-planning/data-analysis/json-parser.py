@@ -2,7 +2,7 @@ import pandas as pd
 import json
 
 # 1. Load the JMH JSON file
-with open("./../../jmh_results_m5pro.json", "r") as f:
+with open("./../results-p-cores.json", "r") as f:
     jmh_data = json.load(f)
 
 records = []
