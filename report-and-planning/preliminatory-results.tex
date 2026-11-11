@@ -1,0 +1,254 @@
+% This is samplepaper.tex, a sample chapter demonstrating the
+% LLNCS macro package for Springer Computer Science proceedings;
+% Version 2.25 of 2026/09/03
+%
+\documentclass[runningheads]{llncs}
+%
+\usepackage[T1]{fontenc}
+% T1 fonts will be used to generate the final print and online PDFs,
+% so please use T1 fonts in your manuscript whenever possible.
+% Other font encondings may result in incorrect characters.
+%
+
+\usepackage{newtxtext}       % 
+\usepackage[varvw]{newtxmath}       % selects Times Roman as basic font
+
+
+\usepackage{graphicx}
+% Used for displaying a sample figure. If possible, figure files should
+% be included in EPS format.
+%
+% If you use the hyperref package, please uncomment the following two lines
+% to display URLs in blue roman font according to Springer's eBook style:
+\usepackage{color}
+%\renewcommand\UrlFont{\color{blue}\rmfamily}
+%\urlstyle{rm}
+%
+\begin{document}
+%
+\title{Resultados Preliminatórios}
+%
+%\titlerunning{Abbreviated paper title}
+% If the paper title is too long for the running head, you can set
+% an abbreviated paper title here
+%
+\author{Gianni Floriddia}
+%
+\authorrunning{Gianni Floriddia}
+% First names are abbreviated in the running head.
+% If there are more than two authors, 'et al.' is used.
+%
+\institute{Faculdade de Ciencias da Universidade de Lisboa \\
+\email{67994@alunos.ciencias.ulisboa.pt}\\
+\url{https://ciencias.ulisboa.pt/en}}
+%
+\maketitle              % typeset the header of the contribution
+
+%
+%
+%
+\section{Resumo do Progresso}
+De acordo com o plano original, o objetivo para o dia 11 de Novembro era ter a calibração da velocidade dos cores ($r$), as estratégias de escalonamento validadas e os primeiros resultados.
+
+Neste momento, a infraestrutura base de testes está montada, as três estratégias de escalonamento estão implementadas numa arquitetura reutilizável, e o rácio de velocidade ($r$) inicial para a carga de trabalho uniforme já foi medido com sucesso no Apple M5 Pro.
+
+\section{Trabalho Realizado (até à data)}
+\subsection{Infraestrutura de Benchmarking (JMH) e Estratégias}
+Para garantir o rigor estatístico exigido, implementei a infraestrutura de testes utilizando o JMH (Java Microbenchmark Harness).
+
+Para evitar duplicação de código e facilitar a adição de novas cargas de trabalho, criei a classe abstrata WorkloadBenchmark (Apêndice \ref{code}). Esta classe centraliza a lógica das quatro abordagens a medir:
+
+\begin{enumerate}
+    \item Sequential (Baseline): Processa todo o espaço de trabalho numa só thread.
+    \item Static Partitioning: Divide o trabalho total em blocos de tamanho fixo e atribui um bloco a cada thread, submetendo-os a um FixedThreadPool.
+    \item Dynamic Chunking: Utiliza um AtomicInteger partilhado. Cada thread retira blocos (chunks) de tamanho fixo até o trabalho estar concluído.
+    \item Work-Stealing: Implementado através da ForkJoinPool do Java, utilizando tarefas recursivas (RecursiveTask) que se dividem ao meio até atingirem um limiar (chunk size).
+\end{enumerate}
+
+A infraestrutura já parametriza automaticamente os testes para 2, 6, 10, 14, 18 e 24 threads (incluindo oversubscription).
+
+\subsection{Carga de Trabalho Uniforme (Multiplicação de Matrizes)}
+O primeiro algoritmo (Uniform Workload) já está implementado: Multiplicação de Matrizes.
+
+\begin{itemize}
+    \item Tamanho escolhido para o benchmark: $N = 1024$.
+    \item Implementação: Criei a classe MatrixMultiplication que estende o WorkloadBenchmark.
+    \item Validação de Correção: Para garantir que as estratégias de concorrência não alteram o resultado matemático, criei um teste isolado (MatrixMultiplicationTest) que verifica a integridade do cálculo computando o somatório (checksum) da matriz resultante.
+\end{itemize}
+
+\subsection{Calibração do Rácio de Velocidade Heterogénea ($r$)}
+Um dos maiores riscos apontados na proposta era a ausência de afinidade de cores (core affinity) nativa no macOS para Java. Para calcular o rácio $r$ (necessário para a Lei de Amdahl Heterogénea - RQ2), consegui contornar o problema utilizando utilitários do sistema operativo.
+
+Isolei a medição sequencial da Multiplicação de Matrizes num único core, forçando o escalonamento no macOS:
+
+\begin{itemize}
+    \item Super Cores (S-Cores): Executado normalmente (o SO aloca S-cores para processos em foreground ativos).
+    \begin{itemize}
+        \item Tempo médio obtido: ~821.23 ms
+    \end{itemize}
+    \item Efficiency Cores (E-Cores): Utilizei o comando \texttt{taskpolicy -c background} para forçar o processo Java a correr com baixa prioridade, garantindo o confinamento aos E-Cores.
+    \begin{itemize}
+        \item Tempo médio obtido: ~4253.50 ms
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Resultado da Calibração} 
+
+O rácio de lentidão ($r$) calculado para o workload de multiplicação de matrizes é:
+
+$$r = \frac{4253.50}{821.23} \approx 5.18$$
+
+(Isto significa que, para esta tarefa computacional, um Super Core é cerca de 5.18 vezes mais rápido que um Efficiency Core no chip M5 Pro).
+
+\section{Próximos Passos}
+Com a infraestrutura validada, as próximas etapas são:
+
+\begin{enumerate}
+    \item Executar o benchmark completo da Multiplicação de Matrizes para todas as configurações de threads (2 a 24).
+    \item Implementar as restantes cargas de trabalho: Regular and Irregular Workload, estendendo a classe WorkloadBenchmark.
+    \item Utilizar o valor $r \approx 5.18$ para traçar as curvas teóricas de Speedup Homogéneo vs. Heterogéneo e começar a compará-las com os dados empíricos recolhidos (RQ2).
+\end{enumerate}
+
+\clearpage
+
+\appendix
+\section{WorkloadBenchmark}
+\label{code}
+
+{\small
+\begin{verbatim}
+package com.giannifloriddia;
+
+import org.openjdk.jmh.annotations.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+
+@State(Scope.Benchmark)
+@BenchmarkMode(Mode.AverageTime)
+@OutputTimeUnit(TimeUnit.MILLISECONDS)
+@Warmup(iterations = 5, time = 1, timeUnit = TimeUnit.SECONDS)
+@Measurement(iterations = 10, time = 1, timeUnit = TimeUnit.SECONDS)
+@Fork(value = 5, jvmArgs = {"-Xms4g", "-Xmx4g", "-XX:+AlwaysPreTouch", "-XX:+UseParallelGC"})
+public abstract class WorkloadBenchmark {
+
+    protected abstract int getTotalWorkUnits();
+
+    protected abstract long processRange(int start, int end);
+
+    protected abstract int getChunkSize();
+
+    @Benchmark
+    public long sequential() {
+        return processRange(0, getTotalWorkUnits());
+    }
+
+    @Benchmark
+    public long staticPartitioning(ThreadPools pools) throws Exception {
+        int total = getTotalWorkUnits();
+        int block = (total + pools.threadCount - 1) / pools.threadCount;
+        List<Future<Long>> futures = new ArrayList<>(pools.threadCount);
+
+        for (int i = 0; i < pools.threadCount; i++) {
+            final int start = i * block;
+            final int end = Math.min(start + block, total);
+            if (start < total) {
+                futures.add(pools.executor.submit(() -> processRange(start, end)));
+            }
+        }
+
+        long checksum = 0;
+        for (Future<Long> f : futures) checksum += f.get();
+        return checksum;
+    }
+
+    @Benchmark
+    public long dynamicChunking(ThreadPools pools) throws Exception {
+        int total = getTotalWorkUnits();
+        int chunk = getChunkSize();
+        AtomicInteger counter = new AtomicInteger(0);
+        List<Future<Long>> futures = new ArrayList<>(pools.threadCount);
+
+        for (int i = 0; i < pools.threadCount; i++) {
+            futures.add(pools.executor.submit(() -> {
+                long checksum = 0;
+                int start;
+                while ((start = counter.getAndAdd(chunk)) < total) {
+                    int end = Math.min(start + chunk, total);
+                    checksum += processRange(start, end);
+                }
+                return checksum;
+            }));
+        }
+
+        long checksum = 0;
+        for (Future<Long> f : futures) checksum += f.get();
+        return checksum;
+    }
+
+    @Benchmark
+    public long workStealing(ThreadPools pools) {
+        return pools.forkJoinPool.invoke(new RangeTask(0, getTotalWorkUnits()));
+    }
+
+    private class RangeTask extends RecursiveTask<Long> {
+        private final int start, end;
+
+        RangeTask(int start, int end) {
+            this.start = start;
+            this.end = end;
+        }
+
+        @Override
+        protected Long compute() {
+            if ((end - start) <= getChunkSize()) {
+                return processRange(start, end);
+            }
+            int mid = (start + end) >>> 1;
+            RangeTask left = new RangeTask(start, mid);
+            RangeTask right = new RangeTask(mid, end);
+            left.fork();
+            long rightResult = right.compute();
+            long leftResult = left.join();
+            return leftResult + rightResult;
+        }
+    }
+
+    @State(Scope.Benchmark)
+    public static class ThreadPools {
+
+        @Param({"2", "6", "10", "14", "18", "24"})
+        protected int threadCount;
+
+        protected ExecutorService executor;
+        protected ForkJoinPool forkJoinPool;
+
+        @Setup(Level.Trial)
+        public void setupThreadPools() {
+            executor = Executors.newFixedThreadPool(threadCount);
+            forkJoinPool = new ForkJoinPool(threadCount);
+        }
+
+        @TearDown(Level.Trial)
+        public void tearDownThreadPools() {
+            executor.shutdown();
+            forkJoinPool.shutdown();
+            try {
+                if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+                    executor.shutdownNow();
+                }
+                if (!forkJoinPool.awaitTermination(5, TimeUnit.SECONDS)) {
+                    forkJoinPool.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                executor.shutdownNow();
+                forkJoinPool.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+}
+\end{verbatim}}
+
+\end{document}
