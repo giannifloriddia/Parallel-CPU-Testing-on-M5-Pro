@@ -2,7 +2,7 @@ import pandas as pd
 import json
 
 # 1. Load the JMH JSON file
-with open("./../results-p-cores.json", "r") as f:
+with open("./../data/uniform/matrix-multiplication/matrixMultiplication.json", "r") as f:
     jmh_data = json.load(f)
 
 records = []
@@ -40,8 +40,8 @@ summary["Speedup"] = seq_median / summary["median"]
 summary["Efficiency"] = summary["Speedup"] / summary["Threads"]
 
 # 4. Save to CSV and display
-output_filename = "parsed_summary_m5pro.csv"
-summary.to_csv(output_filename, index=False)
+#output_filename = "parsed_summary_m5pro.csv"
+#summary.to_csv(output_filename, index=False)
 
-print(f"Data successfully saved to {output_filename}")
+#print(f"Data successfully saved to {output_filename}")
 print(summary.to_markdown(index=False))
