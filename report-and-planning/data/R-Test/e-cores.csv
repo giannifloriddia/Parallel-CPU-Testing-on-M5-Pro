@@ -1,2 +1,0 @@
-Strategy,Threads,median,mean,std,count,Speedup,Efficiency
-sequential,1,4253.5031045,4161.02267662,390.53188333684164,50,1.0,1.0
