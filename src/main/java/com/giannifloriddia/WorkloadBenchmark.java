@@ -99,7 +99,7 @@ public abstract class WorkloadBenchmark {
     @State(Scope.Benchmark)
     public static class ThreadPools {
 
-        @Param({"2", "6", "10", "14", "18", "24"})
+        @Param({"2", "5", "10", "12", "15", "20"})
         protected int threadCount;
 
         protected ExecutorService executor;
