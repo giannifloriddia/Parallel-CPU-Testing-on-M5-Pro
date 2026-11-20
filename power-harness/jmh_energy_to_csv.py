@@ -1,93 +1,94 @@
 #!/usr/bin/env python3
-"""Convert JMH result JSONs (collected with -prof EnergyProfiler) into a CSV
-with energy per operation and perf/watt.
-
-The profiler puts mean CPU power (W) into the "energy.power" secondary metric
-of every benchmark. Combined with the primary avgt score (t_op), this is:
-
-    E_per_op = power * t_op        (W * s = J per operation; one "op" = one
-                                    full workload execution, so this IS the
-                                    joules of the combination run)
-    perf_per_watt = (1/t_op) / power
-
-Usage:
-    python3 jmh_energy_to_csv.py results-energy.json [-o energy-results.csv]
-    python3 jmh_energy_to_csv.py a.json b.json --out combined.csv
 """
-from __future__ import annotations
+Convert a JMH JSON result (with the EnergyProfiler's energy.power metric)
+into two CSV files.
 
+Usage:  python jmh_to_csv.py results.json [-o csv_out]
+
+  raw_samples.csv  one row per fork/iteration: time_ms, power_W, energy_mJ
+                   (keep this one for statistical tests and plots)
+  summary.csv      one row per configuration: median time, std, mean power,
+                   median energy, speedup and energy relative to `sequential`
+
+energy_mJ = power_W * time_ms, computed per iteration.
+"""
 import argparse
-import csv
 import json
 import sys
 from pathlib import Path
 
-FIELDS = ["workload", "strategy", "threadCount",
-          "t_op_ms", "power_w", "power_err_w", "forks",
-          "E_per_op_mJ", "perf_per_watt", "edp_j_s", "verdict"]
+import numpy as np
+import pandas as pd
 
-UNIT_TO_MS = {"ns": 1e-6, "us": 1e-3, "ms": 1.0, "s": 1e3, "min": 6e4}
+TO_MS = {"s/op": 1e3, "ms/op": 1.0, "us/op": 1e-3, "ns/op": 1e-6}
+
+
+def load(path):
+    rows = []
+    for b in json.loads(Path(path).read_text()):
+        unit = b["primaryMetric"]["scoreUnit"]
+        if unit not in TO_MS:
+            print(f"[warn] skipping {b['benchmark']}: unit {unit}", file=sys.stderr)
+            continue
+        cls, _, method = b["benchmark"].rpartition(".")
+        params = b.get("params") or {}
+        threads = int(params.get("threadCount", 1))
+        config = " ".join(f"{k}={v}" for k, v in params.items() if k != "threadCount")
+        power = ((b.get("secondaryMetrics") or {}).get("energy.power") or {}).get("rawData")
+
+        for f, times in enumerate(b["primaryMetric"]["rawData"]):
+            p = power[f] if power and f < len(power) else None
+            if p is not None and len(p) != len(times):
+                print(f"[warn] {method} threads={threads} fork {f + 1}: "
+                      f"{len(p)} power values for {len(times)} iterations; "
+                      "energy left empty for this fork", file=sys.stderr)
+                p = None
+            for i, t in enumerate(times):
+                t_ms = t * TO_MS[unit]
+                w = p[i] if p else np.nan
+                rows.append({"class": cls, "config": config, "method": method,
+                             "threads": threads, "fork": f + 1, "iteration": i + 1,
+                             "time_ms": t_ms, "power_W": w, "energy_mJ": w * t_ms})
+    return pd.DataFrame(rows)
+
+
+def summarize(raw, baseline):
+    keys = ["class", "config", "method", "threads"]
+    s = raw.groupby(keys, sort=False).agg(
+        n=("time_ms", "size"),
+        time_ms_median=("time_ms", "median"),
+        time_ms_std=("time_ms", "std"),
+        power_W_mean=("power_W", "mean"),
+        energy_mJ_median=("energy_mJ", "median"),
+        energy_mJ_std=("energy_mJ", "std"),
+    ).reset_index()
+    base = s.loc[s["method"] == baseline,
+    ["class", "config", "time_ms_median", "energy_mJ_median"]]
+    base = base.rename(columns={"time_ms_median": "_t", "energy_mJ_median": "_e"})
+    s = s.merge(base, on=["class", "config"], how="left")
+    s["speedup"] = s["_t"] / s["time_ms_median"]          # >1 = faster than baseline
+    s["energy_vs_seq"] = s["energy_mJ_median"] / s["_e"]  # <1 = less energy than baseline
+    return s.drop(columns=["_t", "_e"]).round(3)
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("jmh_json", nargs="+", help="JMH result JSON file(s)")
-    ap.add_argument("-o", "--out", default=None)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("json_file")
+    ap.add_argument("-o", "--out", default="csv_out")
+    ap.add_argument("--baseline", default="sequential")
     args = ap.parse_args()
 
-    out_path = Path(args.out) if args.out else \
-        Path(__file__).resolve().parent.parent / "power-results" / "energy-results.csv"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
+    raw = load(args.json_file)
+    if raw.empty:
+        sys.exit("no usable benchmark data found")
+    if raw["power_W"].isna().all():
+        print("[warn] no power data found; energy columns will be empty", file=sys.stderr)
 
-    rows = []
-    for path in args.jmh_json:
-        data = json.loads(Path(path).read_text())
-        for entry in data:
-            bench = entry["benchmark"]                    # com...Class.strategy
-            parts = bench.split(".")
-            strategy = parts[-1]
-            bench_class = parts[-2]
-            params = entry.get("params", {})
-            threads = params.get("threadCount", "")
-
-            pm = entry["primaryMetric"]
-            unit = pm.get("scoreUnit", "ms")
-            t_op_ms = float(pm["score"]) * UNIT_TO_MS.get(unit, 1.0)
-
-            sec = entry.get("secondaryMetrics") or {}
-            energy = sec.get("energy.power")
-            if energy is None:
-                rows.append({"workload": bench_class, "strategy": strategy,
-                             "threadCount": threads, "t_op_ms": f"{t_op_ms:.4f}",
-                             "verdict": "no-energy-metric (was -prof EnergyProfiler used?)"})
-                continue
-            power_w = float(energy["score"])
-            t_op_s = t_op_ms / 1000.0
-            e_per_op_mj = power_w * t_op_s * 1000.0
-            rows.append({
-                "workload": bench_class,
-                "strategy": strategy,
-                "threadCount": threads,
-                "t_op_ms": f"{t_op_ms:.4f}",
-                "power_w": f"{power_w:.4f}",
-                "power_err_w": f"{energy.get('scoreError', float('nan')):.4f}",
-                "forks": entry.get("forks", ""),
-                "E_per_op_mJ": f"{e_per_op_mj:.3f}",
-                "perf_per_watt": f"{(1.0 / t_op_s) / power_w:.4f}" if power_w > 0 else "",
-                "edp_j_s": f"{(power_w * t_op_s) * t_op_s:.6f}",
-                "verdict": "ok" if e_per_op_mj > 0 else "check-power",
-            })
-
-    with open(out_path, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=FIELDS)
-        w.writeheader()
-        w.writerows(rows)
-    n_ok = sum(1 for r in rows if r.get("verdict") == "ok")
-    print(f"{out_path}: {len(rows)} row(s), {n_ok} with energy")
-    flagged = [r for r in rows if r.get("verdict") != "ok"]
-    for r in flagged:
-        print(f"  flagged: {r['workload']}.{r['strategy']} t={r['threadCount']}: {r['verdict']}")
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    #raw.to_csv(out / "raw_samples.csv", index=False)
+    summarize(raw, args.baseline).to_csv(out / "summary.csv", index=False)
+    print(f"wrote {out / 'raw_samples.csv'} and {out / 'summary.csv'}")
 
 
 if __name__ == "__main__":
