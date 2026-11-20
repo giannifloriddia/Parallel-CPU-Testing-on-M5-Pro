@@ -106,10 +106,23 @@ public class EnergyProfiler implements InternalProfiler {
             if (last) {
                 stopMeter(); // flushes remaining samples, then parse everything
             }
+
             List<Double> powers = parseNewSamples();
             measIterationsSeen++;
+
+            // temp file cleanup, after the final parse
+            if (last && captureFile != null) {
+                try {
+                    Files.deleteIfExists(captureFile);
+                } catch (IOException ignored) {
+                }
+                captureFile = null;
+            }
+
+            List<ScalarResult> out = new ArrayList<ScalarResult>(2);
+            out.add(new ScalarResult("energy.samples", powers.size(), "samples", AggregationPolicy.AVG));
             if (powers.isEmpty()) {
-                return Collections.emptyList();
+                return out;
             }
             double mean = 0;
             for (double p : powers) {
@@ -117,7 +130,6 @@ public class EnergyProfiler implements InternalProfiler {
             }
             mean /= powers.size();
             mean /= 1000.0; // powermetrics reports cpu_power in mW
-            List<ScalarResult> out = new ArrayList<ScalarResult>(1);
             out.add(new ScalarResult(RESULT_LABEL, mean, "W", AggregationPolicy.AVG));
             return out;
         }
