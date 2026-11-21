@@ -225,7 +225,7 @@ src/main/java/com/giannifloriddia/energy/EnergyProfiler.java
 ## 5. Verification & validation protocol (run BEFORE the full batch)
 
 Each step is a go/no-go gate; do not start the full batch until all pass.
-Concrete commands in `power-harness/README.md` ("Quick sanity checks").
+Concrete commands in `data-analysis/README.md` ("Quick sanity checks").
 
 | # | Test | How | Pass criterion |
 |---|---|---|---|

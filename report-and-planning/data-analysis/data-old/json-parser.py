@@ -2,7 +2,7 @@ import pandas as pd
 import json
 
 # 1. Load the JMH JSON file
-with open("./analysis_report/results/matrixMultiplication.json", "r") as f:
+with open("matrixMultiplication.json", "r") as f:
     jmh_data = json.load(f)
 
 records = []

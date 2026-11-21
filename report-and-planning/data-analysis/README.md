@@ -1,7 +1,7 @@
 # Energy measurement — how it works
 
 Energy is measured from *inside* the benchmark: `EnergyProfiler`
-(`src/main/java/com/giannifloriddia/energy/EnergyProfiler.java`) is a JMH
+(`../../src/main/java/com/giannifloriddia/energy/EnergyProfiler.java`) is a JMH
 profiler that runs `powermetrics` around every trial's measurement phase and
 reports mean CPU power as the `energy.power` secondary metric — aligned with
 each trial by construction, aggregated across iterations and forks by JMH
@@ -41,7 +41,7 @@ caffeinate -i java -jar target/benchmarks.jar \
 python3 power-harness/jmh_energy_to_csv.py power-results/energy-matrix.json
 ```
 
-Output (`power-results/energy-results.csv`), one row per combination:
+Output (`../../power-results/energy-results.csv`), one row per combination:
 
 | column | meaning |
 |---|---|
