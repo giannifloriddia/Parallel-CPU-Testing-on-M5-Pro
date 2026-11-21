@@ -38,7 +38,7 @@ caffeinate -i java -jar target/benchmarks.jar \
     -rf json -rff power-results/energy-matrix.json
 
 # convert into the analysis CSV
-python3 power-harness/jmh_energy_to_csv.py power-results/energy-matrix.json
+python3 jmh_energy_to_csv.py power-results/energy-matrix.json
 ```
 
 Output (`../../power-results/energy-results.csv`), one row per combination:
@@ -67,7 +67,7 @@ rows ≠ `ok` need attention (`no-energy-metric` = profiler missing from the run
 4. **Quiet machine**: sporadic outliers → check `sudo powermetrics
    --samplers tasks -i 500 -n 5` for background load, rerun affected combos.
 
-## Notes / limitations (carry into the report)
+## Notes / limitations
 
 - powermetrics values are Apple's estimates: valid for same-device relative
   comparisons (this study), not cross-device absolute claims.
