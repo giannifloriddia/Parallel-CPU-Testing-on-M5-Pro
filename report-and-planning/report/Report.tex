@@ -88,9 +88,11 @@ We report speedup $S(T) = t_{seq} / t_{par}(T)$, efficiency $E(T) = S(T)/T$, and
 
 \section{Related Work} \label{sec:relatedwork}
 
-This section should present the state of the art on the topic of your project. It should discuss relevant related work and existing solutions, highlighting their main contributions as well as their limitations, and identifying the gaps or opportunities that motivate your project.
+The case for hybrid chips was made by single-ISA heterogeneous architectures [Kumar et al. 2004], and much subsequent work has addressed how to place work across asymmetric cores, most recently through criticality-aware dynamic scheduling for task-parallel applications [Chronaki et al. 2020]. These efforts treat scheduling as a system service to improve; our study instead holds the OS policy fixed and asks how the application-level strategies that a developer actually chooses among interact with the asymmetry underneath.
 
-Preparing this section will require you to include references to academic papers, books, and possibly online resources. The next paragraph exemplifies how to do it.
+At the application level, work stealing is well understood on identical processors, with provable bounds on expected running time and communication [Blumofe and Leiserson 1999]. Torng et al. [2016] made work stealing asymmetry-aware, biasing task distribution toward fast cores, but evaluate the design through simulation and VLSI modelling rather than on shipping silicon. On the modeling side, Hill and Marty [2008] extended Amdahl's law to the multicore era, and Al-Hayanni et al. [2020] surveyed the heterogeneous extensions; these models are validated analytically or by simulation and typically assume a fixed core-speed ratio. Whether a ratio calibrated on one kernel predicts real measurements across workload classes on a production chip is, to our knowledge, untested.
+
+Methodologically, we follow Georges et al. [2007] on statistically rigorous Java performance evaluation and Hoefler and Belli [2015] on the scientific benchmarking of parallel systems. What is missing across these threads is what this paper provides: a controlled, reproducible measurement of the standard work-distribution strategies on a production hybrid CPU, in a mainstream managed runtime, with the core-speed ratio calibrated independently on the same machine and with speedup models and energy per operation evaluated against the same data.
 
 \section{Methodology} \label{sec:methodology}
 
