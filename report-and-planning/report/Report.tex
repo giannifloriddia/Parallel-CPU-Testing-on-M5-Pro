@@ -114,7 +114,11 @@ Execution times are treated as distributions rather than point estimates. Wall-c
 
 \section{Experimental Setup} \label{sec:experimental-setup}
 
+All experiments ran on a MacBook Pro with an Apple M5 Pro (five super cores, ten efficiency cores, 24 GB of RAM) under macOS $26.6.2.$ Benchmarks executed on OpenJDK $26.0.1$ (64-Bit Server VM) through JMH $1.37$, with the JVM pinned across all configurations to a fixed 4 GB heap, AlwaysPreTouch, and the parallel collector, so no configuration could benefit from different heap or GC behaviour. Energy sampling used powermetrics with the \texttt{cpu\_power} sampler at $250 ms $ intervals, invoked by the profiler through a passwordless-sudo rule.
 
+The machine ran on AC power with no user applications or synchronization active, and each workload's complete grid (all strategies and thread counts) was collected in the same conditions with energy mode set to \textit{High Power}, so thermal and power conditions were comparable across configurations; each configuration's five forks spread its measurements across those sessions. macOS exposes neither a core-affinity API nor a way to disable turbo or frequency scaling, so placement and DVFS remain under OS control; we deliberately do not pin or throttle, because the object of study is the environment a developer actually faces on this hardware. The consequences are examined in Section~\ref{sec:threats}.
+
+The environment is captured by the artifacts themselves: JMH records the JDK, JVM, and JMH versions alongside every result, and the repository contains the benchmark sources, the raw JSON results, and the analysis scripts that regenerate every figure and table, so each number in the paper can be traced back to its raw samples.
 
 \section{Results} \label{sec:results}
 
