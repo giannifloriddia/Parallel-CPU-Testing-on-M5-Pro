@@ -13,6 +13,8 @@ Usage:
     python3 make_figures.py --summary csv_out/jmh_summary.csv \
                              --raw csv_out/jmh_raw.csv \
                              --outdir figs \
+                             [--s-cores-json results-s-cores.json] \
+                             [--e-cores-json results-e-cores.json] \
                              [--super-cores 5] [--e-cores 10] [--r 0.6]
 
 Outputs (PNG 300dpi + PDF, vector, for LaTeX):
@@ -24,13 +26,17 @@ Outputs (PNG 300dpi + PDF, vector, for LaTeX):
     dist_<kernel>.png/pdf      raw time distributions per strategy at the
                                highest common thread count (spread evidence)
 
-The s/e speed ratio r is auto-detected from summary rows whose files were
-flagged s-core / e-core (same benchmark + params); --r overrides it.
+The e-core effectiveness r (fraction of an s/super core's speed, < 1) is
+auto-detected from the two calibration JMH JSONs, results-s-cores.json and
+results-e-cores.json, when present next to this script or passed explicitly:
+records are paired by (benchmark, params) and r = t_s / t_e (avgt mode).
+Fallbacks: summary rows flagged s-core / e-core in the CSV, then --r.
 Requires: matplotlib only.
 """
 
 import argparse
 import csv
+import json
 import math
 import os
 import statistics
@@ -106,8 +112,17 @@ def group_configs(rows):
     return groups
 
 
+TIME_UNIT_TO_MS = {
+    "ns": 1e-6, "us": 1e-3, "µs": 1e-3, "ms": 1.0, "s": 1000.0,
+}
+
+
 def detect_r(rows, verbose=True):
-    """Auto-detect e/s core speed ratio from s-core vs e-core flagged files."""
+    """Auto-detect e-core effectiveness r from s-core vs e-core flagged CSV rows.
+
+    r is the fraction of an s/super core's speed that one e-core delivers,
+    so for time-based metrics r = t_s / t_e (< 1 when e-cores are slower).
+    """
     buckets = defaultdict(dict)
     for r in rows:
         cc = r.get("file_core_class", "")
@@ -120,16 +135,84 @@ def detect_r(rows, verbose=True):
     ratios = []
     for key, pair in buckets.items():
         if "s-core" in pair and "e-core" in pair and pair["e-core"] > 0:
-            ratios.append(pair["e-core"] / pair["s-core"])
+            ratios.append(pair["s-core"] / pair["e-core"])
     if not ratios:
         if verbose:
-            print("[r] No paired s-core/e-core records found in summary CSV; "
-                  "using --r value instead.")
+            print("[r] No paired s-core/e-core records found in summary CSV.")
         return None
     r_est = statistics.median(ratios)
     if verbose:
-        print(f"[r] Estimated e/s core-speed ratio r = {r_est:.3f} "
-              f"from {len(ratios)} paired calibration configs.")
+        print(f"[r] e-core effectiveness r = {r_est:.3f} (t_s/t_e) "
+              f"from {len(ratios)} paired calibration configs in the summary CSV.")
+    return r_est
+
+
+def _load_jmh_records(path):
+    """Load a JMH result JSON (list or single object) into {pair_key: record}."""
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    if isinstance(data, dict):
+        data = [data]
+    recs = {}
+    for rec in data:
+        key = (rec.get("benchmark", ""),
+               json.dumps(rec.get("params", {}), sort_keys=True))
+        recs[key] = rec
+    return recs
+
+
+def _jmh_cost(rec):
+    """Cost of one record: median of rawData if present else score.
+
+    For lower-is-better modes the value is converted to ms; for thrpt mode
+    (higher is better) the raw throughput score is returned unchanged.
+    """
+    pm = rec.get("primaryMetric", {})
+    raw = [v for fork in pm.get("rawData", []) or [] for v in fork]
+    val = statistics.median(raw) if raw else pm.get("score")
+    if val is None:
+        return None
+    if rec.get("mode", "avgt") != "thrpt":
+        unit = pm.get("scoreUnit", "ms/op").split("/")[0].strip()
+        val *= TIME_UNIT_TO_MS.get(unit, 1.0)
+    return val
+
+
+def detect_r_from_json(s_path, e_path, verbose=True):
+    """Estimate e-core effectiveness r from the two calibration JMH JSONs.
+
+    Pairs records by (benchmark, params) across the s-core and e-core files.
+    Time-based modes: r = t_s / t_e.  Throughput mode: r = thrpt_e / thrpt_s.
+    Returns the median pair ratio, or None if nothing pairs up.
+    """
+    s_recs = _load_jmh_records(s_path)
+    e_recs = _load_jmh_records(e_path)
+    ratios = []
+    for key in sorted(set(s_recs) & set(e_recs)):
+        s_val = _jmh_cost(s_recs[key])
+        e_val = _jmh_cost(e_recs[key])
+        if not s_val or not e_val or s_val <= 0 or e_val <= 0:
+            continue
+        s_thrpt = s_recs[key].get("mode", "avgt") == "thrpt"
+        e_thrpt = e_recs[key].get("mode", "avgt") == "thrpt"
+        if s_thrpt and e_thrpt:
+            ratio = e_val / s_val
+        else:
+            ratio = s_val / e_val
+        ratios.append(ratio)
+        if verbose:
+            print(f"  [calib] {key[0]} params={key[1]}: "
+                  f"s-core={s_val:.3g} e-core={e_val:.3g} -> r={ratio:.3f}")
+    if not ratios:
+        if verbose:
+            print("[r] No matching (benchmark, params) records between "
+                  f"{os.path.basename(s_path)} and {os.path.basename(e_path)}.")
+        return None
+    r_est = statistics.median(ratios)
+    if verbose:
+        print(f"[r] e-core effectiveness r = {r_est:.3f} from {len(ratios)} paired "
+              f"calibration record(s): {os.path.basename(s_path)} vs "
+              f"{os.path.basename(e_path)}")
     return r_est
 
 
@@ -380,19 +463,46 @@ def main():
     ap.add_argument("--outdir", default="figs")
     ap.add_argument("--super-cores", type=int, default=5)
     ap.add_argument("--e-cores", type=int, default=10)
+    ap.add_argument("--s-cores-json", default=None,
+                    help="JMH JSON with runs pinned to s/super cores "
+                         "(default: results-s-cores.json next to this script)")
+    ap.add_argument("--e-cores-json", default=None,
+                    help="JMH JSON with runs pinned to e-cores "
+                         "(default: results-e-cores.json next to this script)")
     ap.add_argument("--r", type=float, default=None,
-                    help="e/s core speed ratio (overrides auto-detection)")
+                    help="e-core effectiveness r = t_s/t_e (overrides auto-detection)")
     args = ap.parse_args()
 
     setup_style()
     os.makedirs(args.outdir, exist_ok=True)
     rows = load_summary(args.summary)
-    r = args.r if args.r is not None else detect_r(rows)
 
+    def default_json(name):
+        for d in (os.path.dirname(os.path.abspath(__file__)), os.getcwd()):
+            p = os.path.join(d, name)
+            if os.path.isfile(p):
+                return p
+        return None
+
+    s_json = args.s_cores_json or default_json("results-s-cores.json")
+    e_json = args.e_cores_json or default_json("results-e-cores.json")
+
+    r, r_src = args.r, "--r"
+    if r is None and s_json and e_json:
+        r = detect_r_from_json(s_json, e_json)
+        r_src = f"{os.path.basename(s_json)} + {os.path.basename(e_json)}"
+    elif r is None and (s_json or e_json):
+        missing = "results-e-cores.json" if not e_json else "results-s-cores.json"
+        print(f"[r] WARNING: found only one calibration JSON; {missing} missing, "
+              "cannot pair s-core/e-core runs.")
+    if r is None:
+        r = detect_r(rows)
+        r_src = "summary CSV file_core_class flags" if r is not None else None
     if r is None:
         print("[r] WARNING: r unknown; heterogeneous curve shown with r=0.6. "
-              "Pass --r or include the s/e-core calibration files.")
-        r = 0.6
+              "Pass --r or provide the s/e-core calibration JSONs.")
+        r, r_src = 0.6, "fallback default"
+    print(f"[r] using r = {r:.4f} (source: {r_src})")
 
     print("\nRQ1 - scalability + energy figures:")
     fig_scalability(rows, args.outdir, args.super_cores, args.e_cores, r)
