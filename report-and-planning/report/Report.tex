@@ -46,14 +46,14 @@
 
 
 \begin{abstract}
-In about 10 lines, summarise the document's key elements.
+Deixar isto para o final !
 \end{abstract}
 
 
 %%
 %% Keywords. The author(s) should pick words that accurately describe
 %% the work being presented. Separate the keywords with commas.
-\keywords{5 keywords}
+\keywords{heterogeneous multicore; work stealing; dynamic scheduling; Amdahl's law; energy efficiency}
 
 \pagestyle{plain} % removes running headers
 
@@ -64,17 +64,19 @@ In about 10 lines, summarise the document's key elements.
 
 \section{Introduction}
 
-The introduction should present an overview of the project and describe the organisation of the document. The subsections presented below are suggestions for organising this chapter. \\
+Most CPUs in consumer devices are now heterogeneous: Apple Silicon, Intel P/E hybrids, and Arm big.LITTLE all combine a few fast cores with a larger number of slower, more energy-efficient ones. Yet the guidance developers rely on, from textbook work-distribution strategies to speedup and efficiency metrics and Amdahl-style bounds, was formulated for N identical cores. How standard schedulers behave when some workers are slower than others, and against which ideal a scaling curve should be read, are therefore open practical questions.
 
-\noindent\textbf{Context.} What is the scientific/technological context of the topic of your project? \\
+This question matters because a developer on ordinary hardware faces it implicitly whenever a parallel loop is written or a scalability plot is interpreted. Static partitioning hands fixed blocks to threads and is the cheapest strategy that scales well in the homogeneous setting; whether it breaks on hybrid chips, and for which workloads, is precisely what the identical-cores assumption hides.
 
-\noindent \textbf{Problem.} What is the original problem your addressed in your project?\\
+We ask three research questions: 
 
-\noindent\textbf{Motivation.} Why is this problem important and relevant? What justifies your project? How is your work on this problem different from what was already done (if something was done)? \\
+\begin{itemize}
+  \item \textbf{RQ1:} On uniform and irregular compute-bound workloads, does static partitioning achieve lower speedup than dynamic chunking and work stealing once the number of threads exceeds the number of S-cores? \textit{H1:} yes, static is bounded by its slowest block, and blocks handed to E-cores straggle; refuted if pairwise differences are negligible (small Cliff's $\delta$) for $T > 5$.
+  \item \textbf{RQ2:} does a heterogeneous Amdahl-style model, parameterized by an independently measured core-speed ratio r, predict measured speedups better than the homogeneous model? \textit{H2:} yes, the ideal speedup is about 5 + 10/r rather than 15, and is refuted if r is close to 1 or both models fit equally well.
+  \item \textbf{RQ3:} What is the energy cost of these scheduling choices? H3: energy per operation differs materially across strategies and thread counts, and engaging E-cores improves performance per joule relative to the sequential baseline.
+\end{itemize}
 
-\noindent\textbf{Goals.} What are the main goals of your project?\\
-
-\noindent\textbf{Outline.} How is the rest of the document structured? \\The remainder of this document is organised as follows. Section \ref{sec:background} presents bla bla bla. ...
+To answer them, this paper conducts a controlled empirical study on an Apple M5 Pro, contributing a calibrated S/E core-speed ratio, a quantitative comparison of the homogeneous and heterogeneous speedup models, and an energy-per-operation analysis; its findings show that both the attainable speedup and the energy paid depend materially on the workload class and on the scheduler chosen. The rest of the paper is organized as follows. Section~\ref{sec:background} reviews background, Section~\ref{sec:relatedwork} related work, Section~\ref{sec:methodology} the methodology, and Section~\ref{sec:experimental-setup} the experimental setup. Sections~\ref{sec:results} and \ref{sec:analysis} present and discuss the results, Section~\ref{sec:threats} details threats to validity, and Section~\ref{sec:conclusions} conclude and outline future work.
 
 \section{Background} \label{sec:background}
 
@@ -86,19 +88,15 @@ This section should present the state of the art on the topic of your project. I
 
 Preparing this section will require you to include references to academic papers, books, and possibly online resources. The next paragraph exemplifies how to do it.
 
-\medskip
+\section{Methodology} \label{sec:methodology}
 
-In this work, you are expected to follow the guidelines on document preparation presented in Lamport’s book on \LaTeX~\cite{lamport1994latex}. For editing, you may use tools such as the online platform Overleaf~\cite{overleaf}. There is also a good chance that your project will build upon some of Lamport’s many scientific contributions, such as the concept of logical clocks~\cite{lamport1978clocks}.
+\section{Experimental Setup} \label{sec:experimental-setup}
 
-\section{«Other Section(s) as Appropriate»} \label{sec:work1}
+\section{Results} \label{sec:results}
 
-The report should include one or more sections providing a detailed description of the problem you are addressing in the project and your plan to tackle it. Use appropriate section titles for what is presented. 
+\section{Analysis} \label{sec:analysis}
 
-You should explain the methods you are planning to use, or have already started to apply, in your project. 
-%
-This discussion should be grounded in the related work, your own understanding of the problem, and, when available, preliminary results.
-
-In case you already have some preliminary results, consider to include a section devoted to them. This section should  describe the work already carried out, what data has already been collected, what analysis and designs have already been done, what methods have been used, what programs and/or preliminary results already exist, etc.
+\section{Threats to Validity} \label{sec:threats}
 
 \section{Forthcoming Work and Conclusions} \label{sec:conclusions}
 
