@@ -96,7 +96,25 @@ Methodologically, we follow Georges et al. [2007] on statistically rigorous Java
 
 \section{Methodology} \label{sec:methodology}
 
+To answer RQ1 through RQ3, we compare static partitioning, dynamic chunking, and work stealing in Java, over two uniform workloads (dense matrix multiplication, password hashing) and two irregular ones (Mandelbrot rendering, JSON parsing), at 2 to 20 threads including oversubscription, on an Apple M5 Pro. Each configuration runs 50 JMH-sampled repetitions with CPU power recorded via powermetrics.
+
+All measurements use a single benchmark harness built on JMH, in which each workload subclasses a common abstract benchmark exposing three hooks: the total number of work units, a kernel that processes a contiguous range of units, and a chunk size. The sequential baseline and the three parallel strategies are implemented once in the harness on top of these hooks, so every strategy runs exactly the same kernel over the same data and the distribution policy is the only independent variable. Every benchmark returns a checksum accumulated from each computed element, which prevents dead-code elimination by the JIT, and unit tests verify that all strategies produce the same checksum as the sequential baseline. Each configuration runs in average-time mode with five forks (fresh JVMs, isolating JIT and GC state), five one-second warm-up iterations, and ten one-second measurement iterations, under fixed JVM flags (-Xms4g -Xmx4g, -XX:+AlwaysPreTouch, -XX:+UseParallelGC).
+
+The three strategies differ only in how the iteration space is distributed. Static partitioning divides the space into T contiguous blocks of equal size, submits one block per thread to a fixed thread pool, and joins all futures. Dynamic chunking shares an atomic counter: each of the T threads repeatedly performs a fetch-and-add of the chunk size and processes the range it claimed, until the space is exhausted. Work stealing submits a single recursively defined task to a ForkJoinPool of T workers; a task larger than the chunk size splits its range in half, forks the left half, computes the right half, and joins, leaving balance to the pool's steal policy. The chunk size is fixed per workload and identical across strategies, so granularity is held constant.
+
+The four workloads span the cost profiles of interest. Matrix multiplication (N = 1024, chunk 32; a work unit is an output row) is uniform and compute-bound. Password hashing (512 records, PBKDF2-HmacSHA256 at 10,000 iterations, chunk 16) is uniform and dominated by the crypto primitive. Mandelbrot rendering (N = 6000 rows, chunk 32) is irregular: a work unit's cost depends on the per-pixel escape iteration count, which varies by orders of magnitude across the image. JSON parsing (10,000 records, chunk 64) is deliberately non-uniform: 90\% of the records are trivial, while 10\% carry roughly 5,000 fields, so per-item cost is heavily skewed.
+
+The S/E core-speed ratio $r$ is calibrated with the sequential matrix-multiplication kernel alone: one run executes normally, which macOS places on S-cores for an active foreground process, and one runs under taskpolicy -c background, a QoS class that confines the JVM to E-cores. The ratio of the two median execution times gives r (Section~\ref{sec:results} reports it with a confidence interval). No parallel benchmark relies on QoS, so every strategy is measured under the OS's default placement policy.
+
+Energy is captured by a custom JMH profiler that starts powermetrics (CPU-power sampler, 250 ms interval) around the measurement iterations of each trial, excluding warm-up, and records the trial's mean CPU power as a secondary metric; energy per operation is this mean power multiplied by the measured time per operation. Because powermetrics reports whole-SoC CPU power, J/op is an upper bound on what the workload draws, and all trials ran on an otherwise quiet machine.
+
+Execution times are treated as distributions rather than point estimates. Wall-clock samples are right-skewed, so we report medians with bootstrap 95\% confidence intervals over the 50 raw samples of each configuration, compare strategies with a Kruskal-Wallis omnibus test at each thread count followed by pairwise Mann-Whitney tests with Holm correction, and report Cliff's delta as the effect size. RQ2 is answered by each model's prediction error: the mean absolute percentage error between the model's ideal speedup and the measured median speedup, over thread counts.
+
+
+
 \section{Experimental Setup} \label{sec:experimental-setup}
+
+
 
 \section{Results} \label{sec:results}
 
