@@ -183,6 +183,14 @@ Table~\ref{tb:mape} answers RQ2 with the mean absolute percentage error of each 
   \label{tb:mape}
 \end{table}
 
+Figure~\ref{fig:energy} shows energy per operation against thread count, with the sequential baseline as a dashed reference line. Parallel execution costs about half the sequential energy per operation on every workload (e.g. 4.6 vs 9.3 J/op on matrix multiplication, 0.46 vs 0.94 on JSON parsing), and J/op falls steeply until the full chip is engaged at T = 15. At full chip the scheduling choice matters as much as the thread count: on matrix multiplication static is both fastest and cheapest (8.1x, 4.6 J/op), while work stealing is 32\% more expensive and slower (7.4x, 6.1 J/op); on Mandelbrot, static is dominated on both axes, slowest at 7.6x and most energy-hungry at 3.0 J/op, against 12.6x and 2.5 J/op for dynamic chunking. Because powermetrics reports whole-SoC CPU power, all J/op values are upper bounds.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{fig3_energy.pdf}
+  \caption{Energy per operation vs Thread count}
+  \label{fig:energy}
+\end{figure}
 
 \section{Analysis} \label{sec:analysis}
 
