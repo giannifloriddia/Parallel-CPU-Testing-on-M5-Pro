@@ -1,0 +1,17 @@
+workload,threads,kw_p
+MatrixMultiplication,10,2.02e-19
+MatrixMultiplication,12,2.00e-13
+MatrixMultiplication,15,1.36e-26
+MatrixMultiplication,20,8.27e-13
+PasswordHashing,10,1.42e-28
+PasswordHashing,12,4.42e-28
+PasswordHashing,15,2.32e-29
+PasswordHashing,20,6.95e-17
+Mandelbrot,10,4.06e-24
+Mandelbrot,12,1.73e-29
+Mandelbrot,15,1.73e-29
+Mandelbrot,20,7.01e-23
+JsonParsing,10,2.69e-22
+JsonParsing,12,1.71e-23
+JsonParsing,15,8.69e-24
+JsonParsing,20,1.45e-23

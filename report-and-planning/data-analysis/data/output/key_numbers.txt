@@ -1,0 +1,103 @@
+== Calibration ==
+r = 5.20  (95% CI [5.10, 5.28])
+S-core median = 818.6 ms, E-core median = 4253.5 ms
+
+== Median speedup per (workload, strategy, threads) ==
+            workload           strategy  threads  speedup  speedup_ci_low  speedup_ci_high  median_ms  energy_j_per_op
+         JsonParsing    dynamicChunking        2     1.92            1.90             1.94      63.67             0.74
+         JsonParsing    dynamicChunking        5     4.57            4.55             4.60      26.76             0.64
+         JsonParsing    dynamicChunking       10     8.96            8.78             9.02      13.65             0.51
+         JsonParsing    dynamicChunking       12    10.48           10.43            10.55      11.67             0.47
+         JsonParsing    dynamicChunking       15    12.63           12.45            12.72       9.68             0.46
+         JsonParsing    dynamicChunking       20    12.69           12.63            12.78       9.63             0.45
+         JsonParsing staticPartitioning        2     1.87            1.86             1.88      65.35             0.68
+         JsonParsing staticPartitioning        5     4.29            4.24             4.31      28.53             0.68
+         JsonParsing staticPartitioning       10     8.09            8.06             8.15      15.10             0.52
+         JsonParsing staticPartitioning       12     9.11            9.07             9.18      13.41             0.49
+         JsonParsing staticPartitioning       15    10.89           10.79            10.97      11.22             0.46
+         JsonParsing staticPartitioning       20     9.20            9.16             9.27      13.28             0.48
+         JsonParsing       workStealing        2     1.87            1.86             1.88      65.33             0.68
+         JsonParsing       workStealing        5     4.85            4.82             4.88      25.22             0.68
+         JsonParsing       workStealing       10     8.67            8.61             8.95      14.10             0.52
+         JsonParsing       workStealing       12    10.17           10.12            10.24      12.02             0.48
+         JsonParsing       workStealing       15    12.28           12.23            12.37       9.95             0.46
+         JsonParsing       workStealing       20    12.99           12.75            13.09       9.41             0.46
+          Mandelbrot    dynamicChunking        2     1.96            1.96             1.98     373.99             3.78
+          Mandelbrot    dynamicChunking        5     4.80            4.78             4.83     153.09             3.68
+          Mandelbrot    dynamicChunking       10     8.83            8.79             8.88      83.18             2.79
+          Mandelbrot    dynamicChunking       12    10.37           10.33            10.43      70.83             2.63
+          Mandelbrot    dynamicChunking       15    12.57           12.52            12.64      58.43             2.46
+          Mandelbrot    dynamicChunking       20    12.14           12.08            12.22      60.52             2.46
+          Mandelbrot staticPartitioning        2     1.94            1.93             1.95     379.12             3.81
+          Mandelbrot staticPartitioning        5     2.73            2.72             2.75     268.73             3.62
+          Mandelbrot staticPartitioning       10     5.29            5.27             5.32     138.91             3.28
+          Mandelbrot staticPartitioning       12     6.22            6.20             6.26     118.06             3.13
+          Mandelbrot staticPartitioning       15     7.56            7.53             7.60      97.18             2.97
+          Mandelbrot staticPartitioning       20     9.27            9.19             9.35      79.23             2.80
+          Mandelbrot       workStealing        2     1.93            1.92             1.94     380.39             3.83
+          Mandelbrot       workStealing        5     4.92            4.88             4.97     149.36             3.53
+          Mandelbrot       workStealing       10     8.62            8.35             8.71      85.20             2.77
+          Mandelbrot       workStealing       12     9.54            9.47             9.61      77.02             2.67
+          Mandelbrot       workStealing       15    11.34           11.26            11.45      64.75             2.49
+          Mandelbrot       workStealing       20    12.18           12.13            12.26      60.30             2.42
+MatrixMultiplication    dynamicChunking        2     1.98            1.97             2.00     428.27             8.47
+MatrixMultiplication    dynamicChunking        5     4.50            4.48             4.56     188.10             7.14
+MatrixMultiplication    dynamicChunking       10     6.46            6.44             6.55     131.08             6.92
+MatrixMultiplication    dynamicChunking       12     7.03            6.94             7.14     120.49             6.12
+MatrixMultiplication    dynamicChunking       15     7.53            7.50             7.63     112.50             5.77
+MatrixMultiplication    dynamicChunking       20     7.85            7.81             7.95     107.90             5.06
+MatrixMultiplication staticPartitioning        2     1.99            1.97             2.01     426.47             8.93
+MatrixMultiplication staticPartitioning        5     4.34            4.30             4.41     194.98             6.09
+MatrixMultiplication staticPartitioning       10     6.24            6.15             6.34     135.63             5.99
+MatrixMultiplication staticPartitioning       12     7.27            7.24             7.37     116.44             5.67
+MatrixMultiplication staticPartitioning       15     8.12            8.08             8.22     104.34             4.58
+MatrixMultiplication staticPartitioning       20     7.68            7.64             7.80     110.22             4.81
+MatrixMultiplication       workStealing        2     1.97            1.96             2.01     430.16             8.54
+MatrixMultiplication       workStealing        5     4.27            4.24             4.34     198.12             6.61
+MatrixMultiplication       workStealing       10     6.28            6.25             6.38     134.76             6.72
+MatrixMultiplication       workStealing       12     7.03            6.97             7.14     120.46             6.40
+MatrixMultiplication       workStealing       15     7.39            7.35             7.49     114.63             6.06
+MatrixMultiplication       workStealing       20     7.51            7.47             7.62     112.79             4.82
+     PasswordHashing    dynamicChunking        2     1.96            1.95             1.97     194.35             2.97
+     PasswordHashing    dynamicChunking        5     4.32            4.30             4.34      88.16             2.82
+     PasswordHashing    dynamicChunking       10     6.75            6.73             6.78      56.38             2.30
+     PasswordHashing    dynamicChunking       12     8.16            8.13             8.20      46.63             2.08
+     PasswordHashing    dynamicChunking       15     8.71            8.67             8.75      43.71             2.04
+     PasswordHashing    dynamicChunking       20     9.27            9.23             9.33      41.05             1.91
+     PasswordHashing staticPartitioning        2     1.96            1.95             1.96     194.63             3.03
+     PasswordHashing staticPartitioning        5     4.42            4.41             4.45      86.02             2.58
+     PasswordHashing staticPartitioning       10     7.53            7.51             7.57      50.53             2.10
+     PasswordHashing staticPartitioning       12     8.60            8.56             8.64      44.25             2.03
+     PasswordHashing staticPartitioning       15     9.46            9.42             9.51      40.23             1.64
+     PasswordHashing staticPartitioning       20     8.94            8.86             9.03      42.59             1.95
+     PasswordHashing       workStealing        2     1.96            1.95             1.96     194.59             3.06
+     PasswordHashing       workStealing        5     4.28            4.24             4.33      88.89             2.74
+     PasswordHashing       workStealing       10     6.61            6.59             6.64      57.62             2.27
+     PasswordHashing       workStealing       12     7.88            7.83             7.93      48.33             2.09
+     PasswordHashing       workStealing       15     8.44            8.39             8.49      45.08             2.04
+     PasswordHashing       workStealing       20     9.12            9.08             9.17      41.74             1.89
+
+== RQ1: Cliff's delta (positive = first strategy slower) ==
+            workload  threads     kw_p  delta_static_vs_dynamic p_holm_static_vs_dynamic size_static_vs_dynamic  delta_static_vs_work_stealing p_holm_static_vs_work_stealing size_static_vs_work_stealing  delta_dynamic_vs_work_stealing p_holm_dynamic_vs_work_stealing size_dynamic_vs_work_stealing
+MatrixMultiplication       15 1.36e-26                   -0.969                 1.42e-16                  large                         -0.994                       3.23e-17                        large                          -0.828                        9.92e-13                         large
+MatrixMultiplication       20 8.27e-13                    0.497                 3.78e-05                  large                         -0.448                       1.15e-04                       medium                          -0.823                        4.01e-12                         large
+     PasswordHashing       15 2.32e-29                   -1.000                 2.12e-17                  large                         -1.000                       2.12e-17                        large                          -0.991                        2.12e-17                         large
+     PasswordHashing       20 6.95e-17                    0.873                 1.67e-13                  large                          0.499                       1.72e-05                        large                          -0.727                        7.55e-10                         large
+          Mandelbrot       15 1.73e-29                    1.000                 2.12e-17                  large                          1.000                       2.12e-17                        large                          -1.000                        2.12e-17                         large
+          Mandelbrot       20 7.01e-23                    1.000                 2.12e-17                  large                          1.000                       2.12e-17                        large                           0.285                        1.43e-02                         small
+         JsonParsing       15 8.69e-24                    1.000                 2.12e-17                  large                          1.000                       2.12e-17                        large                          -0.455                        8.89e-05                        medium
+         JsonParsing       20 1.45e-23                    1.000                 2.12e-17                  large                          1.000                       2.12e-17                        large                           0.420                        2.99e-04                        medium
+
+== RQ2: MAPE of ideal models vs dynamic-chunking speedup ==
+            workload  mape_homogeneous_pct  mape_heterogeneous_pct
+MatrixMultiplication                  65.3                     8.2
+     PasswordHashing                  50.2                    16.3
+          Mandelbrot                  19.9                    27.5
+         JsonParsing                  19.4                    29.5
+
+== Energy: sequential baseline J/op ==
+            workload  energy_j_per_op
+         JsonParsing             0.94
+          Mandelbrot             4.51
+MatrixMultiplication             9.34
+     PasswordHashing             3.44

@@ -1,0 +1,5 @@
+workload,mape_homogeneous_pct,mape_heterogeneous_pct
+MatrixMultiplication,65.3,8.2
+PasswordHashing,50.2,16.3
+Mandelbrot,19.9,27.5
+JsonParsing,19.4,29.5

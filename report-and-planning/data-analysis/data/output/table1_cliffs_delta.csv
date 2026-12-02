@@ -1,0 +1,9 @@
+workload,threads,kw_p,delta_static_vs_dynamic,p_holm_static_vs_dynamic,size_static_vs_dynamic,delta_static_vs_work_stealing,p_holm_static_vs_work_stealing,size_static_vs_work_stealing,delta_dynamic_vs_work_stealing,p_holm_dynamic_vs_work_stealing,size_dynamic_vs_work_stealing
+MatrixMultiplication,15,1.36e-26,-0.969,1.42e-16,large,-0.994,3.23e-17,large,-0.828,9.92e-13,large
+MatrixMultiplication,20,8.27e-13,0.497,3.78e-05,large,-0.448,1.15e-04,medium,-0.823,4.01e-12,large
+PasswordHashing,15,2.32e-29,-1.0,2.12e-17,large,-1.0,2.12e-17,large,-0.991,2.12e-17,large
+PasswordHashing,20,6.95e-17,0.873,1.67e-13,large,0.499,1.72e-05,large,-0.727,7.55e-10,large
+Mandelbrot,15,1.73e-29,1.0,2.12e-17,large,1.0,2.12e-17,large,-1.0,2.12e-17,large
+Mandelbrot,20,7.01e-23,1.0,2.12e-17,large,1.0,2.12e-17,large,0.285,1.43e-02,small
+JsonParsing,15,8.69e-24,1.0,2.12e-17,large,1.0,2.12e-17,large,-0.455,8.89e-05,medium
+JsonParsing,20,1.45e-23,1.0,2.12e-17,large,1.0,2.12e-17,large,0.42,2.99e-04,medium
