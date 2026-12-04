@@ -28,7 +28,7 @@ mvn -DskipTests package
 (EnergyProfiler only invokes `/usr/bin/powermetrics` via `sudo -n`; remove the rule
 with `sudo rm /etc/sudoers.d/powermetrics` after the study.)
 
-## Collect + convert
+## Collect
 
 ```bash
 # collect — your usual command plus -prof (whole matrix in one run)
@@ -36,23 +36,7 @@ caffeinate -i java -jar target/benchmarks.jar \
     -prof com.giannifloriddia.energy.EnergyProfiler \
     "jsonParsing" "mandelbrot" "passwordHashing" "matrixMultiplication" \
     -rf json -rff power-results/energy-matrix.json
-
-# convert into the analysis CSV
-python3 jmh_energy_to_csv.py power-results/energy-matrix.json
 ```
-
-Output (`../../power-results/energy-results.csv`), one row per combination:
-
-| column | meaning |
-|---|---|
-| `t_op_ms` | mean time per op (primary JMH result) |
-| `power_w` | mean CPU power during measurement iterations (`energy.power`) |
-| `E_per_op_mJ` | **energy per operation** = power × t_op (one op = one full workload execution → the joules of that combination run) |
-| `perf_per_watt` | throughput per watt = (1/t_op)/power |
-| `edp_j_s` | energy-delay product = E_per_op × t_op |
-
-CSV columns feed the existing R / Python analysis unchanged. Only `verdict`
-rows ≠ `ok` need attention (`no-energy-metric` = profiler missing from the run).
 
 ## Quick sanity checks (before trusting the full batch)
 
