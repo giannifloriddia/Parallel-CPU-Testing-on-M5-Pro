@@ -1,6 +1,6 @@
 ### Super Cores:
 ``` shell
-java -jar target/benchmarks.jar "MatrixMultiplication.sequential" -t 1 -rf json -rff results-p-cores.json
+java -jar target/benchmarks.jar "MatrixMultiplication.sequential" -t 1 -rf json -rff results-s-cores.json
 ```
 
 ### Eficiency cores
