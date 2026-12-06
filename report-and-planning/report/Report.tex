@@ -72,7 +72,7 @@ Most \acp{cpu} in consumer devices are now heterogeneous: Apple Silicon, Intel \
 
 This question matters because a developer on ordinary hardware faces it implicitly whenever a parallel loop is written or a scalability plot is interpreted. Static partitioning hands fixed blocks to threads and is the cheapest strategy that scales well in the homogeneous setting; whether it breaks on hybrid chips, and for which workloads, is precisely what the identical-cores assumption hides.
 
-We ask three research questions: 
+We ask three research questions:
 
 \begin{itemize}
   \item \textbf{RQ1:} On uniform and irregular compute-bound workloads, does static partitioning achieve lower speedup than dynamic chunking and work stealing once the number of threads exceeds the five fast cores (S-cores)? \textit{H1:} yes, static is bounded by its slowest block, and blocks handed to the slower efficiency cores (E-cores) straggle; refuted if pairwise differences are negligible (small Cliff's $\delta$) for $T > 5$.
@@ -213,7 +213,8 @@ This study set out to test the identical-cores assumption behind standard work-d
 
 Forthcoming work follows directly from the threats. The chunk size was fixed here, and both the dynamic strategies' balance and the static partition's granularity depend on it, so a chunk-size sweep is the first item. Calibrating r per kernel class, and re-testing the heterogeneous model against it, would turn the RQ2 finding into a predictive tool; deliberate QoS-based placement, in the spirit of asymmetry-aware scheduling, would test how much of the residual gap the OS leaves on the table. Repeating the grid on Intel P/E and big.LITTLE parts would separate what is Apple-specific from what is inherent to hybrid designs, weak scaling would extend the study beyond fixed problem sizes, and per-core energy attribution, unavailable through powermetrics, would sharpen the RQ3 analysis. Until then, the practical guidance of this paper stands: on a hybrid CPU, match the strategy to the workload's cost profile, and read speedups against the heterogeneity of the chip, not the number of its threads.
 
-
+\section*{Disclosure of AI Usage}
+The Java benchmark harness built on JMH, including the scheduling strategies and the powermetrics energy profiler, was developed with AI assistance. The Python scripts that parse the raw JMH results and generate the tables, figures, and statistics were AI-generated, and their output was manually verified against the raw data before being used in this paper. The paper's text was written by the author, with AI assistance limited to English grammar, lexical choice, and phrasing. All experimental results come from experiments the author designed and ran on real hardware.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% The next two lines define the bibliography style to be used, and
