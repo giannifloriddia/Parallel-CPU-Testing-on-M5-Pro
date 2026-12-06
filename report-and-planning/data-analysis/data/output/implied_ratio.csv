@@ -1,0 +1,5 @@
+workload,strategy,speedup_15,r_eff,pred_T10,measured_T10,pred_T20,measured_T20
+MatrixMultiplication,staticPartitioning,8.12,3.208,6.56,6.24,8.12,7.68
+PasswordHashing,staticPartitioning,9.46,2.241,7.23,7.53,9.46,8.94
+Mandelbrot,dynamicChunking,12.57,1.321,8.78,8.83,12.57,12.14
+JsonParsing,dynamicChunking,12.63,1.31,8.82,8.96,12.63,12.69

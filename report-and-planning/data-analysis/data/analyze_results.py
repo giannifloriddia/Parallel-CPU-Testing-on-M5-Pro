@@ -6,6 +6,7 @@ writes to ./output/:
   table1_cliffs_delta.csv   Cliff's delta + Holm-corrected p-values (RQ1)
   kw_tests.csv              Kruskal-Wallis omnibus p-values per (workload, T)
   table2_mape.csv           model prediction error per workload (RQ2)
+  implied_ratio.csv         per-workload implied r_eff + held-out predictions
   fig1_scalability.pdf      speedup vs threads, one panel per workload
   fig2_boxplots.pdf         time/op distributions at T=15, all workloads
   fig3_energy.pdf           energy per operation vs threads, all workloads
@@ -220,6 +221,37 @@ def build_table2(cfg, workloads, r):
     return pd.DataFrame(rows)
 
 
+def build_implied_ratio(cfg):
+    """RQ2 extra: per-workload implied ratio and its held-out predictions.
+
+    r_eff = 10 / (S(15) - 5) is solved from the best strategy's median
+    speedup at T = 15 alone; the heterogeneous ideal is then evaluated at
+    T = 10 and T = 20 with that ratio and compared with the same strategy's
+    measured speedup there. The T = 10 point is a genuine extrapolation
+    (only half the E-cores are engaged, so it was not used to solve r_eff);
+    at T = 20 the ideal curve is already flat, so pred_T20 == S(15) by
+    construction and the comparison only tests that the ceiling saturates.
+    """
+    rows = []
+    for wl in [w for w in WORKLOAD_ORDER if w in set(cfg["workload"])]:
+        par = cfg[(cfg.workload == wl) & (cfg.threads == 15)
+                  & (cfg.strategy != "sequential")]
+        best = par.loc[par["speedup"].idxmax()]
+        s15 = float(best["speedup"])
+        r_eff = 10.0 / (s15 - 5.0)
+        same = cfg[(cfg.workload == wl) & (cfg.strategy == best["strategy"])]
+        m10 = float(same.loc[same.threads == 10, "speedup"].iloc[0])
+        m20 = float(same.loc[same.threads == 20, "speedup"].iloc[0])
+        rows.append(dict(
+            workload=wl, strategy=best["strategy"],
+            speedup_15=round(s15, 2), r_eff=round(r_eff, 3),
+            pred_T10=round(ideal_het(10, r_eff), 2),
+            measured_T10=round(m10, 2),
+            pred_T20=round(ideal_het(20, r_eff), 2),
+            measured_T20=round(m20, 2)))
+    return pd.DataFrame(rows)
+
+
 # --- figures ----------------------------------------------------------------
 
 def _panel_grid(n):
@@ -324,7 +356,7 @@ def fig3_energy(cfg, workloads, path):
 
 # --- headline numbers ---------------------------------------------------------
 
-def write_key_numbers(calibration, cfg, table1, table2, r, path):
+def write_key_numbers(calibration, cfg, table1, table2, table_ir, r, path):
     """Collect the headline numbers in one text file, for the paper."""
     lines = []
     add = lines.append
@@ -345,6 +377,9 @@ def write_key_numbers(calibration, cfg, table1, table2, r, path):
     add("")
     add("== RQ2: MAPE of ideal models vs dynamic-chunking speedup ==")
     add(table2.to_string(index=False))
+    add("")
+    add("== RQ2: implied ratio (from T = 15 alone) and held-out predictions ==")
+    add(table_ir.to_string(index=False))
     add("")
     add("== Energy: sequential baseline J/op ==")
     seq = cfg[cfg.strategy == "sequential"][["workload", "energy_j_per_op"]]
@@ -371,12 +406,14 @@ def main():
     build_kw_table(samples, workloads).to_csv(OUT_DIR / "kw_tests.csv", index=False)
     table2 = build_table2(cfg, workloads, r)
     table2.to_csv(OUT_DIR / "table2_mape.csv", index=False)
+    table_ir = build_implied_ratio(cfg)
+    table_ir.to_csv(OUT_DIR / "implied_ratio.csv", index=False)
 
     fig1_scalability(cfg, r, workloads, OUT_DIR / "fig1_scalability.pdf")
     fig2_boxplots(samples, workloads, OUT_DIR / "fig2_boxplots.pdf")
     fig3_energy(cfg, workloads, OUT_DIR / "fig3_energy.pdf")
 
-    write_key_numbers(calibration, cfg, table1, table2, r,
+    write_key_numbers(calibration, cfg, table1, table2, table_ir, r,
                       OUT_DIR / "key_numbers.txt")
     print(f"\nwrote tables and figures to {OUT_DIR}")
 
