@@ -38,7 +38,6 @@ build/
 ### Mac OS ###
 .DS_Store
 
-report.tex
 *.vscode/
 *.aux
 *.bbl
@@ -52,10 +51,8 @@ report.tex
 *.toc
 *-eps-converted-to.pdf
 /report-and-planning/articles/
-/report-and-planning/report/Report.pdf
 /report-and-planning/Plan.pdf
 /report-and-planning/report/notes/
-/jmh_results_m5pro.json
 
 /report-and-planning/power-measurement-plan.md
 /report-and-planning/data-analysis/figs/
